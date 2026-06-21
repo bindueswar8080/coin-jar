@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pink">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Savings Jar 🐷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-jar">
+    <div class="jar-icon">🫙</div>
+    <div class="loader-text">My Savings Jar</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toast-container"></div>
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Scroll to Top -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="nav-logo">🫙</span>
+    <span class="nav-title">My Savings Jar</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+    <a href="#" class="nav-link active" data-page="home"><i class="fas fa-home"></i> Home</a>
+    <a href="#" class="nav-link" data-page="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+    <a href="#" class="nav-link" data-page="transactions"><i class="fas fa-list"></i> Transactions</a>
+    <a href="#" class="nav-link" data-page="calendar"><i class="fas fa-calendar"></i> Calendar</a>
+    <a href="#" class="nav-link" data-page="analytics"><i class="fas fa-chart-line"></i> Analytics</a>
+    <a href="#" class="nav-link" data-page="achievements"><i class="fas fa-trophy"></i> Achievements</a>
+    <a href="#" class="nav-link" data-page="settings"><i class="fas fa-cog"></i> Settings</a>
+  </div>
+  <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+</nav>
+
+<!-- Background floating coins -->
+<div class="bg-coins" id="bg-coins"></div>
+
+<!-- ===== PAGE: HOME ===== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="date-time-widget">
+          <div id="current-date" class="current-date"></div>
+          <div id="current-time" class="current-time"></div>
+        </div>
+        <h1 class="hero-title">My Savings Jar</h1>
+        <p class="hero-sub">Every coin brings you closer to your dream ✨</p>
+        <div class="quote-card" id="quote-card">
+          <i class="fas fa-quote-left"></i>
+          <p id="quote-text">Loading quote...</p>
+          <button class="btn-refresh-quote" onclick="refreshQuote()"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="openModal('add-money-modal')"><i class="fas fa-plus-circle"></i> Add Money</button>
+          <button class="btn-secondary" onclick="openModal('spend-money-modal')"><i class="fas fa-minus-circle"></i> Spend</button>
+          <button class="btn-accent" onclick="openModal('goal-modal')"><i class="fas fa-bullseye"></i> Set Goal</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="jar-wrapper">
+          <div class="jar-sparkles" id="jar-sparkles"></div>
+          <svg class="jar-svg" id="jar-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="jarFillGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#ffb3d1" stop-opacity="0.7"/>
+              </linearGradient>
+              <linearGradient id="jarBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
+              </linearGradient>
+            </defs>
+            <!-- Jar lid -->
+            <rect x="55" y="18" width="90" height="22" rx="8" class="jar-lid"/>
+            <!-- Jar body -->
+            <path d="M40,45 Q35,50 33,70 L25,230 Q24,250 100,252 Q176,250 175,230 L167,70 Q165,50 160,45 Z" class="jar-body"/>
+            <!-- Jar fill (water level) -->
+            <clipPath id="jar-clip">
+              <path d="M40,45 Q35,50 33,70 L25,230 Q24,250 100,252 Q176,250 175,230 L167,70 Q165,50 160,45 Z"/>
+            </clipPath>
+            <rect id="jar-fill" x="20" y="252" width="160" height="0" clip-path="url(#jar-clip)" class="jar-fill-rect"/>
+            <!-- Jar shine -->
+            <ellipse cx="68" cy="100" rx="8" ry="30" class="jar-shine" opacity="0.3"/>
+            <!-- Jar outline -->
+            <path d="M40,45 Q35,50 33,70 L25,230 Q24,250 100,252 Q176,250 175,230 L167,70 Q165,50 160,45 Z" class="jar-outline"/>
+            <!-- Balance text inside jar -->
+            <text id="jar-balance-text" x="100" y="170" text-anchor="middle" class="jar-text-amount">₹0</text>
+            <text id="jar-pct-text" x="100" y="195" text-anchor="middle" class="jar-text-pct">0%</text>
+            <!-- Coins layer (generated by JS) -->
+            <g id="jar-coins"></g>
+            <!-- Falling coins layer -->
+            <g id="falling-coins"></g>
+          </svg>
+        </div>
+        <!-- Goal progress -->
+        <div class="goal-progress-card">
+          <div class="goal-title">Savings Goal</div>
+          <div class="circular-progress-wrap">
+            <svg class="circular-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="circle-bg"/>
+              <circle cx="60" cy="60" r="50" class="circle-fill" id="circle-fill" stroke-dasharray="314" stroke-dashoffset="314"/>
+              <text x="60" y="55" text-anchor="middle" class="circle-pct-text" id="circle-pct-text">0%</text>
+              <text x="60" y="72" text-anchor="middle" class="circle-sub-text">Saved</text>
+            </svg>
+          </div>
+          <div class="goal-details">
+            <span id="goal-saved-amount">₹0</span> of <span id="goal-target-amount">₹0</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="linear-progress"></div></div>
+          </div>
+          <div class="goal-remaining">Remaining: <span id="goal-remaining">₹0</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page" id="page-dashboard">
+  <div class="page-header">
+    <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+  </div>
+  <div class="dashboard-grid">
+    <div class="dash-card grad-pink">
+      <div class="dash-icon"><i class="fas fa-piggy-bank"></i></div>
+      <div class="dash-label">Total Savings</div>
+      <div class="dash-value" id="db-total-savings">₹0</div>
+    </div>
+    <div class="dash-card grad-mint">
+      <div class="dash-icon"><i class="fas fa-calendar-day"></i></div>
+      <div class="dash-label">Today's Savings</div>
+      <div class="dash-value" id="db-today">₹0</div>
+    </div>
+    <div class="dash-card grad-lavender">
+      <div class="dash-icon"><i class="fas fa-calendar-week"></i></div>
+      <div class="dash-label">This Week</div>
+      <div class="dash-value" id="db-week">₹0</div>
+    </div>
+    <div class="dash-card grad-blue">
+      <div class="dash-icon"><i class="fas fa-calendar-alt"></i></div>
+      <div class="dash-label">This Month</div>
+      <div class="dash-value" id="db-month">₹0</div>
+    </div>
+    <div class="dash-card grad-red">
+      <div class="dash-icon"><i class="fas fa-shopping-cart"></i></div>
+      <div class="dash-label">Total Expenses</div>
+      <div class="dash-value" id="db-expenses">₹0</div>
+    </div>
+    <div class="dash-card grad-gold">
+      <div class="dash-icon"><i class="fas fa-bullseye"></i></div>
+      <div class="dash-label">Remaining Goal</div>
+      <div class="dash-value" id="db-remaining">₹0</div>
+    </div>
+    <div class="dash-card grad-teal">
+      <div class="dash-icon"><i class="fas fa-percent"></i></div>
+      <div class="dash-label">Saved %</div>
+      <div class="dash-value" id="db-pct">0%</div>
+    </div>
+    <div class="dash-card grad-orange">
+      <div class="dash-icon"><i class="fas fa-exchange-alt"></i></div>
+      <div class="dash-label">Transactions</div>
+      <div class="dash-value" id="db-txn-count">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: TRANSACTIONS ===== -->
+<div class="page" id="page-transactions">
+  <div class="page-header">
+    <h2><i class="fas fa-list"></i> Transactions</h2>
+    <div class="txn-actions">
+      <button class="btn-primary" onclick="openModal('add-money-modal')"><i class="fas fa-plus"></i> Add</button>
+      <button class="btn-secondary" onclick="openModal('spend-money-modal')"><i class="fas fa-minus"></i> Spend</button>
+      <button class="btn-accent" onclick="exportCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+      <button class="btn-accent" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+  <div class="txn-filters glass-card">
+    <input type="text" id="txn-search" placeholder="🔍 Search transactions..." oninput="renderTransactions()" />
+    <select id="txn-filter-type" onchange="renderTransactions()">
+      <option value="all">All Types</option>
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+    <select id="txn-sort" onchange="renderTransactions()">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="highest">Highest Amount</option>
+      <option value="lowest">Lowest Amount</option>
+    </select>
+  </div>
+  <div class="txn-table-wrap glass-card">
+    <table class="txn-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Time</th><th>Amount</th><th>Category</th><th>Type</th><th>Notes</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="txn-tbody"></tbody>
+    </table>
+    <div id="txn-empty" class="empty-state" style="display:none">
+      <div class="empty-icon">🫙</div>
+      <p>No transactions yet. Start saving!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: CALENDAR ===== -->
+<div class="page" id="page-calendar">
+  <div class="page-header">
+    <h2><i class="fas fa-calendar"></i> Savings Calendar</h2>
+  </div>
+  <div class="calendar-wrap glass-card">
+    <div class="cal-header">
+      <button onclick="changeCalMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+      <span id="cal-month-label"></span>
+      <button onclick="changeCalMonth(1)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="cal-days-header">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+  <div class="cal-day-detail glass-card" id="cal-day-detail" style="display:none">
+    <h3 id="cal-detail-title"></h3>
+    <div id="cal-detail-content"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ANALYTICS ===== -->
+<div class="page" id="page-analytics">
+  <div class="page-header">
+    <h2><i class="fas fa-chart-line"></i> Analytics</h2>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card glass-card">
+      <h3>Monthly Savings</h3>
+      <canvas id="chart-monthly"></canvas>
+    </div>
+    <div class="chart-card glass-card">
+      <h3>Income vs Expenses</h3>
+      <canvas id="chart-income-expense"></canvas>
+    </div>
+    <div class="chart-card glass-card">
+      <h3>Category Breakdown</h3>
+      <canvas id="chart-category"></canvas>
+    </div>
+    <div class="chart-card glass-card">
+      <h3>Savings Growth</h3>
+      <canvas id="chart-growth"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ACHIEVEMENTS ===== -->
+<div class="page" id="page-achievements">
+  <div class="page-header">
+    <h2><i class="fas fa-trophy"></i> Achievements</h2>
+  </div>
+  <div class="achievements-grid" id="achievements-grid"></div>
+</div>
+
+<!-- ===== PAGE: SETTINGS ===== -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <h2><i class="fas fa-cog"></i> Settings</h2>
+  </div>
+  <div class="settings-wrap">
+    <div class="settings-card glass-card">
+      <h3><i class="fas fa-palette"></i> Theme</h3>
+      <div class="theme-grid" id="theme-grid">
+        <button class="theme-btn" data-theme="pink" onclick="setTheme('pink')">🌸 Pink Princess</button>
+        <button class="theme-btn" data-theme="lavender" onclick="setTheme('lavender')">💜 Lavender Dreams</button>
+        <button class="theme-btn" data-theme="blue" onclick="setTheme('blue')">💙 Ocean Blue</button>
+        <button class="theme-btn" data-theme="mint" onclick="setTheme('mint')">💚 Mint Fresh</button>
+        <button class="theme-btn" data-theme="sunset" onclick="setTheme('sunset')">🧡 Sunset Glow</button>
+        <button class="theme-btn" data-theme="dark" onclick="setTheme('dark')">🌙 Dark Mode</button>
+      </div>
+    </div>
+    <div class="settings-card glass-card">
+      <h3><i class="fas fa-dollar-sign"></i> Currency</h3>
+      <select id="currency-select" onchange="changeCurrency(this.value)">
+        <option value="₹">₹ Indian Rupee</option>
+        <option value="$">$ US Dollar</option>
+        <option value="€">€ Euro</option>
+        <option value="£">£ British Pound</option>
+        <option value="¥">¥ Japanese Yen</option>
+      </select>
+    </div>
+    <div class="settings-card glass-card">
+      <h3><i class="fas fa-bullseye"></i> Savings Goal</h3>
+      <div class="settings-row">
+        <input type="number" id="settings-goal" placeholder="Enter goal amount" />
+        <button class="btn-primary" onclick="saveGoalFromSettings()">Save</button>
+      </div>
+    </div>
+    <div class="settings-card glass-card">
+      <h3><i class="fas fa-volume-up"></i> Sound Effects</h3>
+      <label class="toggle-label">
+        <input type="checkbox" id="sound-toggle" onchange="toggleSound(this.checked)" />
+        <span class="toggle-slider"></span>
+        Enable coin sounds
+      </label>
+    </div>
+    <div class="settings-card glass-card">
+      <h3><i class="fas fa-database"></i> Data Management</h3>
+      <div class="data-btns">
+        <button class="btn-primary" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+        <button class="btn-secondary" onclick="document.getElementById('import-file').click()"><i class="fas fa-upload"></i> Import Data</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="btn-danger" onclick="confirmReset()"><i class="fas fa-trash"></i> Reset All Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Money Modal -->
+<div class="modal-overlay" id="add-money-modal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus-circle"></i> Add Money</h3>
+      <button class="modal-close" onclick="closeModal('add-money-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" id="add-amount" placeholder="Enter amount" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="add-date" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="add-category">
+          <option>Pocket Money</option>
+          <option>Salary</option>
+          <option>Gift</option>
+          <option>Scholarship</option>
+          <option>Freelance</option>
+          <option>Bonus</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" id="add-notes" placeholder="Optional note..." />
+      </div>
+      <button class="btn-primary btn-full" onclick="addMoney()"><i class="fas fa-coins"></i> Add to Jar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Spend Money Modal -->
+<div class="modal-overlay" id="spend-money-modal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-minus-circle"></i> Spend Money</h3>
+      <button class="modal-close" onclick="closeModal('spend-money-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" id="spend-amount" placeholder="Enter amount" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="spend-date" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="spend-category">
+          <option>Food</option>
+          <option>Shopping</option>
+          <option>Education</option>
+          <option>Travel</option>
+          <option>Entertainment</option>
+          <option>Medical</option>
+          <option>Bills</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" id="spend-notes" placeholder="Optional note..." />
+      </div>
+      <button class="btn-danger btn-full" onclick="spendMoney()"><i class="fas fa-shopping-bag"></i> Deduct from Jar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-bullseye"></i> Set Savings Goal</h3>
+      <button class="modal-close" onclick="closeModal('goal-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Goal Amount</label>
+        <input type="number" id="goal-amount" placeholder="Enter your savings goal" min="1" />
+      </div>
+      <button class="btn-primary btn-full" onclick="setGoal()"><i class="fas fa-flag"></i> Set Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div class="modal-overlay" id="edit-txn-modal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-edit"></i> Edit Transaction</h3>
+      <button class="modal-close" onclick="closeModal('edit-txn-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-txn-id" />
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" id="edit-amount" placeholder="Amount" />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" id="edit-notes-field" placeholder="Notes" />
+      </div>
+      <button class="btn-primary btn-full" onclick="saveEditTxn()"><i class="fas fa-save"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="achievement-popup">
+  <div class="ach-popup-inner">
+    <div class="ach-badge-icon" id="ach-popup-icon"></div>
+    <div class="ach-popup-title">Achievement Unlocked!</div>
+    <div class="ach-popup-name" id="ach-popup-name"></div>
+    <div class="ach-popup-desc" id="ach-popup-desc"></div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>"The secret to getting ahead is getting started." — Mark Twain 🌟</p>
+  <p class="footer-copy">© 2026 My Savings Jar · Made with 💖</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
